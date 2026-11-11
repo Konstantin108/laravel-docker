@@ -26,7 +26,7 @@ final class IndexEndpointTest extends TestCase
         $count = 3;
         User::factory()->count($count)->hasContact()->create();
 
-        $response = $this->getJson(route(self::ROUTE))
+        $this->getJson(route(self::ROUTE))
             ->assertJsonStructure([
                 'data' => [
                     '*' => [
@@ -42,9 +42,8 @@ final class IndexEndpointTest extends TestCase
                     ],
                 ],
             ])
+            ->assertJsonCount($count, 'data')
             ->assertOk();
-
-        $this->assertCount($count, $response->json('data'));
     }
 
     #[Test]
@@ -68,9 +67,9 @@ final class IndexEndpointTest extends TestCase
         User::factory()->count(5)->create();
         $lastUser = User::query()->latest('id')->first();
 
-        $response = $this->getJson(route(self::ROUTE))->assertOk();
-
-        $this->assertSame($lastUser->id, $response->json('data.0.id'));
+        $this->getJson(route(self::ROUTE))
+            ->assertJsonPath('data.0.id', $lastUser->id)
+            ->assertOk();
     }
 
     #[Test]
@@ -81,12 +80,11 @@ final class IndexEndpointTest extends TestCase
             ->create()
             ->first();
 
-        $response = $this->getJson(route(self::ROUTE, [
+        $this->getJson(route(self::ROUTE, [
             'sorted_by' => 'asc',
         ]))
+            ->assertJsonPath('data.0.id', $firstUser->id)
             ->assertOk();
-
-        $this->assertSame($firstUser->id, $response->json('data.0.id'));
     }
 
     #[Test]
@@ -102,15 +100,12 @@ final class IndexEndpointTest extends TestCase
             'page' => $page,
             'per_page' => $perPage,
         ]))
+            ->assertJsonCount($count - $perPage, 'data')
             ->assertOk();
 
-        $data = $response->json('data');
-
-        foreach ($data as $elem) {
+        foreach ($response->json('data') as $elem) {
             $this->assertGreaterThan($count - $perPage, $elem['id']);
         }
-
-        $this->assertCount($count - $perPage, $data);
     }
 
     #[Test]
@@ -119,12 +114,11 @@ final class IndexEndpointTest extends TestCase
         User::factory()->count(3)->hasContact()->create();
         $perPage = 1;
 
-        $response = $this->getJson(route(self::ROUTE, [
+        $this->getJson(route(self::ROUTE, [
             'per_page' => $perPage,
         ]))
+            ->assertJsonCount($perPage, 'data')
             ->assertOk();
-
-        $this->assertCount($perPage, $response->json('data'));
     }
 
     #[Test]

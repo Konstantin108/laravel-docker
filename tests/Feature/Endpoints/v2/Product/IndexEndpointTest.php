@@ -26,7 +26,7 @@ final class IndexEndpointTest extends TestCase
         $count = 3;
         Product::factory()->count($count)->create();
 
-        $response = $this->getJson(route(self::ROUTE))
+        $this->getJson(route(self::ROUTE))
             ->assertJsonStructure([
                 'data' => [
                     '*' => [
@@ -42,9 +42,8 @@ final class IndexEndpointTest extends TestCase
                     ],
                 ],
             ])
+            ->assertJsonCount($count, 'data')
             ->assertOk();
-
-        $this->assertCount($count, $response->json('data'));
     }
 
     #[Test]
@@ -70,15 +69,14 @@ final class IndexEndpointTest extends TestCase
             ->create()
             ->first();
 
-        $response = $this->getJson(route(self::ROUTE, [
+        $this->getJson(route(self::ROUTE, [
             'sorted_by' => 'asc',
         ]))
+            ->assertJsonPath('data.0.id', $firstProduct->id)
             ->assertOk();
-
-        // TODO kpstya в feature и integration тестах сортировки надо использовать min() и max()
-
-        $this->assertSame($firstProduct->id, $response->json('data.0.id'));
     }
+
+    // TODO kpstya в feature и integration тестах сортировки надо использовать min() и max()
 
     #[Test]
     public function it_paginates_products_when_page_param_is_given(): void
@@ -93,15 +91,12 @@ final class IndexEndpointTest extends TestCase
             'page' => $page,
             'per_page' => $perPage,
         ]))
+            ->assertJsonCount($count - $perPage, 'data')
             ->assertOk();
 
-        $data = $response->json('data');
-
-        foreach ($data as $elem) {
+        foreach ($response->json('data') as $elem) {
             $this->assertGreaterThan($count - $perPage, $elem['id']);
         }
-
-        $this->assertCount($count - $perPage, $data);
     }
 
     #[Test]
@@ -110,12 +105,11 @@ final class IndexEndpointTest extends TestCase
         Product::factory()->count(3)->create();
         $perPage = 1;
 
-        $response = $this->getJson(route(self::ROUTE, [
+        $this->getJson(route(self::ROUTE, [
             'per_page' => $perPage,
         ]))
+            ->assertJsonCount($perPage, 'data')
             ->assertOk();
-
-        $this->assertCount($perPage, $response->json('data'));
     }
 
     #[Test]

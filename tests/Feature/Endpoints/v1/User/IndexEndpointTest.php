@@ -25,7 +25,7 @@ final class IndexEndpointTest extends TestCase
         $count = 3;
         User::factory()->count($count)->hasContact()->create();
 
-        $response = $this->getJson(route(self::ROUTE))
+        $this->getJson(route(self::ROUTE))
             ->assertJsonPath('meta.total', $count)
             ->assertJsonStructure([
                 'data' => [
@@ -64,11 +64,10 @@ final class IndexEndpointTest extends TestCase
                     'total',
                 ],
             ])
+            ->assertJsonCount($count, 'data')
+            ->assertJsonPath('meta.total', $count)
             ->assertHeader('Content-Type', 'application/json')
             ->assertOk();
-
-        $this->assertCount($count, $response->json('data'));
-        $this->assertIsInt($response->json('meta.total'));
     }
 
     #[Test]
@@ -105,13 +104,12 @@ final class IndexEndpointTest extends TestCase
         User::factory()->count(3)->hasContact()->create();
         $perPage = 1;
 
-        $response = $this->getJson(route(self::ROUTE, [
+        $this->getJson(route(self::ROUTE, [
             'per_page' => $perPage,
         ]))
             ->assertJsonPath('meta.per_page', $perPage)
+            ->assertJsonCount($perPage, 'data')
             ->assertOk();
-
-        $this->assertCount($perPage, $response->json('data'));
     }
 
     #[Test]
@@ -153,13 +151,12 @@ final class IndexEndpointTest extends TestCase
                 ->create();
         }
 
-        $response = $this->getJson(route(self::ROUTE, [
+        $this->getJson(route(self::ROUTE, [
             'search' => $search,
         ]))
             ->assertJsonPath('meta.total', $resultCount)
+            ->assertJsonCount($resultCount, 'data')
             ->assertOk();
-
-        $this->assertCount($resultCount, $response->json('data'));
     }
 
     #[Test]
@@ -168,9 +165,9 @@ final class IndexEndpointTest extends TestCase
         User::factory()->count(3)->hasContact()->create();
         $lastUser = User::query()->latest('id')->first();
 
-        $response = $this->getJson(route(self::ROUTE))->assertOk();
-
-        $this->assertSame($lastUser->id, $response->json('data.0.id'));
+        $this->getJson(route(self::ROUTE))
+            ->assertJsonPath('data.0.id', $lastUser->id)
+            ->assertOk();
     }
 
     #[Test]
@@ -182,12 +179,11 @@ final class IndexEndpointTest extends TestCase
             ->create()
             ->first();
 
-        $response = $this->getJson(route(self::ROUTE, [
+        $this->getJson(route(self::ROUTE, [
             'sorted_by' => 'asc',
         ]))
+            ->assertJsonPath('data.0.id', $firstUser->id)
             ->assertOk();
-
-        $this->assertSame($firstUser->id, $response->json('data.0.id'));
     }
 
     #[Test]

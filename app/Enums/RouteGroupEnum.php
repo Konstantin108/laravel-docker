@@ -17,3 +17,7 @@ enum RouteGroupEnum: string
         self::PRODUCT->value => 'Эндпоинты для работы с продуктами',
     ];
 }
+
+/* TODO kpstya
+    - добавить RateLimiter
+    - установить пакет для аудирования вызываемых роутов */
