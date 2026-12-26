@@ -6,10 +6,13 @@ use App\Mail\SearchIndexDataMail;
 use App\Services\Contracts\SearchableSourceContract;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Fakes\FakeSearchableSource;
 use Tests\TestCase;
 
+#[Group(name: 'Integration')]
+#[Group(name: 'Elasticsearch')]
 final class SearchIndexDataMailTest extends TestCase
 {
     #[Test]

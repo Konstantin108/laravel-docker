@@ -41,9 +41,7 @@ class User extends Authenticatable implements SearchableContract
     /**
      * @use HasFactory<UserFactory>
      */
-    use HasFactory;
-
-    use Notifiable;
+    use HasFactory, Notifiable;
 
     /**
      * @var list<string>

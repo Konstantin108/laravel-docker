@@ -4,10 +4,16 @@ namespace Tests\Feature\Endpoints\v1\Product;
 
 use App\Models\Product;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Testing\Fluent\AssertableJson;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
 
+#[Group(name: 'Feature')]
+#[Group(name: 'API')]
+#[Group(name: 'v1')]
+#[Group(name: 'Product')]
 final class IndexEndpointTest extends TestCase
 {
     use RefreshDatabase;
@@ -104,26 +110,49 @@ final class IndexEndpointTest extends TestCase
     #[Test]
     public function it_sorts_products_by_id_desc(): void
     {
-        Product::factory()->count(4)->create();
-        $lastProduct = Product::query()->latest('id')->first();
+        $products = Product::factory()->count(4)->create();
 
         $this->getJson(route(self::ROUTE))
-            ->assertJsonPath('data.0.id', $lastProduct->id)
+            ->assertJsonPath('data.0.id', $products->max('id'))
             ->assertOk();
     }
 
     #[Test]
     public function it_sorts_products_by_id_asc(): void
     {
-        $firstProduct = Product::factory()
-            ->count(3)
-            ->create()
-            ->first();
+        $products = Product::factory()->count(3)->create();
 
         $this->getJson(route(self::ROUTE, [
             'sorted_by' => 'asc',
         ]))
-            ->assertJsonPath('data.0.id', $firstProduct->id)
+            ->assertJsonPath('data.0.id', $products->min('id'))
+            ->assertOk();
+    }
+
+    #[Test]
+    public function it_returns_products_list_with_valid_structure(): void
+    {
+        Product::factory()->count(4)->create();
+
+        $this->getJson(route(self::ROUTE))
+            ->assertJson(static function (AssertableJson $json): AssertableJson {
+                return $json->has('data', static function (AssertableJson $data): void {
+                    $data->each(static function (AssertableJson $item): void {
+                        $item->whereAllType([
+                            'id' => ['integer'],
+                            'name' => ['string'],
+                            'category_name' => ['string'],
+                            'price' => ['integer'],
+                            'category_id' => ['integer'],
+                            'description' => ['string', 'null'],
+                            'category_description' => ['string', 'null'],
+                            'created_at' => ['string', 'null'],
+                            'updated_at' => ['string', 'null'],
+                        ]);
+                    });
+                })
+                    ->etc();
+            })
             ->assertOk();
     }
 }

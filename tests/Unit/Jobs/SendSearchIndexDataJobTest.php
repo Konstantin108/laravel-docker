@@ -7,9 +7,11 @@ use App\Services\Contracts\SearchableSourceContract;
 use Illuminate\Contracts\Mail\Mailer;
 use Illuminate\Support\Collection;
 use Mockery\MockInterface;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
+#[Group(name: 'Unit')]
 final class SendSearchIndexDataJobTest extends TestCase
 {
     /**

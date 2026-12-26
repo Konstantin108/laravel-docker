@@ -4,9 +4,13 @@ namespace Tests\Feature\Console\Commands\Elasticsearch;
 
 use App\Clients\Elasticsearch\Exceptions\ElasticsearchApiException;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\SearchIndexCommandTestCase;
 
+#[Group(name: 'Feature')]
+#[Group(name: 'CLI')]
+#[Group(name: 'Elasticsearch')]
 final class CreateSearchIndexCommandTest extends SearchIndexCommandTestCase
 {
     #[Test]

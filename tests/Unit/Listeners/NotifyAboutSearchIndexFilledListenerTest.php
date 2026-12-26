@@ -8,9 +8,11 @@ use App\Listeners\NotifyAboutSearchIndexFilledListener;
 use App\Services\Contracts\SearchableSourceContract;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Bus;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
+#[Group(name: 'Unit')]
 final class NotifyAboutSearchIndexFilledListenerTest extends TestCase
 {
     /**

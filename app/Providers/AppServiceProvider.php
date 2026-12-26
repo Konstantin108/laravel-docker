@@ -51,7 +51,7 @@ final class AppServiceProvider extends ServiceProvider
             }
 
             return new ElasticsearchClient(
-                config('elasticsearch.url'),
+                config('elasticsearch.host'),
                 config('elasticsearch.user'),
                 config('elasticsearch.password'),
                 SettingsDto::from(config('elasticsearch.settings')),

@@ -7,9 +7,13 @@ use App\Services\Elasticsearch\Enums\SearchIndexEnum;
 use App\Services\Elasticsearch\Exceptions\SearchIndexException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCases\SearchIndexCommandTestCase;
 
+#[Group(name: 'Feature')]
+#[Group(name: 'CLI')]
+#[Group(name: 'Elasticsearch')]
 final class ClearSearchIndexCommandTest extends SearchIndexCommandTestCase
 {
     use RefreshDatabase;

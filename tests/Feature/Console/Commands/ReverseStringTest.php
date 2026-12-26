@@ -2,11 +2,14 @@
 
 namespace Tests\Feature\Console\Commands;
 
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\Console\Exception\RuntimeException;
 use Tests\TestCase;
 
+#[Group(name: 'Feature')]
+#[Group(name: 'CLI')]
 final class ReverseStringTest extends TestCase
 {
     /**

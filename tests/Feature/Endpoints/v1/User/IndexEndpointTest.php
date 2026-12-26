@@ -6,10 +6,15 @@ use App\Models\Contact;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\Fluent\AssertableJson;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
 
+#[Group(name: 'Feature')]
+#[Group(name: 'API')]
+#[Group(name: 'v1')]
+#[Group(name: 'User')]
 final class IndexEndpointTest extends TestCase
 {
     use RefreshDatabase;
@@ -162,27 +167,22 @@ final class IndexEndpointTest extends TestCase
     #[Test]
     public function it_sorts_paginated_users_by_id_desc(): void
     {
-        User::factory()->count(3)->hasContact()->create();
-        $lastUser = User::query()->latest('id')->first();
+        $users = User::factory()->count(3)->hasContact()->create();
 
         $this->getJson(route(self::ROUTE))
-            ->assertJsonPath('data.0.id', $lastUser->id)
+            ->assertJsonPath('data.0.id', $users->max('id'))
             ->assertOk();
     }
 
     #[Test]
     public function it_sorts_paginated_users_by_id_asc(): void
     {
-        $firstUser = User::factory()
-            ->count(3)
-            ->hasContact()
-            ->create()
-            ->first();
+        $users = User::factory()->count(3)->hasContact()->create();
 
         $this->getJson(route(self::ROUTE, [
             'sorted_by' => 'asc',
         ]))
-            ->assertJsonPath('data.0.id', $firstUser->id)
+            ->assertJsonPath('data.0.id', $users->min('id'))
             ->assertOk();
     }
 
@@ -190,8 +190,6 @@ final class IndexEndpointTest extends TestCase
     public function it_returns_paginated_users_with_valid_structure(): void
     {
         User::factory()->count(4)->hasContact()->create();
-
-        // TODO kpstya везде добавить такой тест
 
         $this->getJson(route(self::ROUTE))
             ->assertJson(static function (AssertableJson $json): AssertableJson {

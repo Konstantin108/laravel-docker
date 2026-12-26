@@ -4,10 +4,12 @@ namespace Tests\Unit\Mappers;
 
 use App\Enums\SortedByEnum;
 use App\Services\Elasticsearch\PaginationRequestMapper;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use ValueError;
 
+#[Group(name: 'Unit')]
 final class PaginationRequestMapperTest extends TestCase
 {
     #[Test]

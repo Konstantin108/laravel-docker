@@ -13,9 +13,8 @@ use App\Services\Product\ProductService;
 use Dedoc\Scramble\Attributes\Endpoint;
 use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Routing\Controller;
 
-final class ProductController extends Controller
+final class ProductController
 {
     #[Group(
         name: RouteGroupEnum::PRODUCT->value,

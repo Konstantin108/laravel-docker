@@ -5,9 +5,12 @@ namespace Tests\Feature\Console\Commands;
 use Exception;
 use Illuminate\Filesystem\Filesystem;
 use Mockery\MockInterface;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
+#[Group(name: 'Feature')]
+#[Group(name: 'CLI')]
 final class GenerateExcuseTest extends TestCase
 {
     /**

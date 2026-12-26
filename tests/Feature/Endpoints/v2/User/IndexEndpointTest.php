@@ -6,11 +6,17 @@ use App\Clients\Elasticsearch\Contracts\ElasticsearchClientContract;
 use App\Clients\Elasticsearch\Exceptions\ElasticsearchApiException;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Testing\Fluent\AssertableJson;
 use Mockery\MockInterface;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
 
+#[Group(name: 'Feature')]
+#[Group(name: 'API')]
+#[Group(name: 'v2')]
+#[Group(name: 'User')]
 final class IndexEndpointTest extends TestCase
 {
     use RefreshDatabase;
@@ -64,26 +70,22 @@ final class IndexEndpointTest extends TestCase
     #[Test]
     public function it_sorts_users_by_id_desc(): void
     {
-        User::factory()->count(5)->create();
-        $lastUser = User::query()->latest('id')->first();
+        $users = User::factory()->count(5)->create();
 
         $this->getJson(route(self::ROUTE))
-            ->assertJsonPath('data.0.id', $lastUser->id)
+            ->assertJsonPath('data.0.id', $users->max('id'))
             ->assertOk();
     }
 
     #[Test]
     public function it_sorts_users_by_id_asc(): void
     {
-        $firstUser = User::factory()
-            ->count(3)
-            ->create()
-            ->first();
+        $users = User::factory()->count(3)->create();
 
         $this->getJson(route(self::ROUTE, [
             'sorted_by' => 'asc',
         ]))
-            ->assertJsonPath('data.0.id', $firstUser->id)
+            ->assertJsonPath('data.0.id', $users->min('id'))
             ->assertOk();
     }
 
@@ -164,5 +166,32 @@ final class IndexEndpointTest extends TestCase
             ->assertJson(['message' => 'Server Error'])
             ->assertHeader('Content-Type', 'application/json')
             ->assertInternalServerError();
+    }
+
+    #[Test]
+    public function it_returns_paginated_users_with_valid_structure(): void
+    {
+        User::factory()->count(4)->hasContact()->create();
+
+        $this->getJson(route(self::ROUTE))
+            ->assertJson(static function (AssertableJson $json): AssertableJson {
+                return $json->has('data', static function (AssertableJson $data): void {
+                    $data->each(static function (AssertableJson $item): void {
+                        $item->whereAllType([
+                            'id' => ['integer'],
+                            'name' => ['string'],
+                            'email' => ['string'],
+                            'reserve_email' => ['string', 'null'],
+                            'phone' => ['string', 'null'],
+                            'telegram' => ['string', 'null'],
+                            'email_verified_at' => ['string', 'null'],
+                            'created_at' => ['string', 'null'],
+                            'updated_at' => ['string', 'null'],
+                        ]);
+                    });
+                })
+                    ->etc();
+            })
+            ->assertOk();
     }
 }

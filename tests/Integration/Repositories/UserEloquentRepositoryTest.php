@@ -8,9 +8,12 @@ use App\Repositories\User\UserEloquentRepository;
 use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
+#[Group(name: 'Integration')]
+#[Group(name: 'User')]
 final class UserEloquentRepositoryTest extends TestCase
 {
     use RefreshDatabase;

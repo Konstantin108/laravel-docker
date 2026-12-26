@@ -12,10 +12,9 @@ use App\Services\Elasticsearch\Repositories\Contracts\ElasticsearchRepositoryCon
 use Dedoc\Scramble\Attributes\Endpoint;
 use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Routing\Controller;
 use Illuminate\Support\Arr;
 
-final class UserController extends Controller
+final class UserController
 {
     public function __construct(private readonly ElasticsearchRepositoryContract $repository) {}
 

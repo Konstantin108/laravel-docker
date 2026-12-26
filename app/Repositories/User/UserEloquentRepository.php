@@ -12,6 +12,8 @@ use App\Repositories\User\Scopes\SearchScope;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 
+// TODO kpstya надо повысить уровень стана
+
 final class UserEloquentRepository implements UserRepositoryContract
 {
     public function getPagination(

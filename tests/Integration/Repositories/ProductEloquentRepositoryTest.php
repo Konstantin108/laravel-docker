@@ -7,9 +7,12 @@ use App\Models\Product;
 use App\Repositories\Product\ProductEloquentRepository;
 use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
+#[Group(name: 'Integration')]
+#[Group(name: 'Product')]
 final class ProductEloquentRepositoryTest extends TestCase
 {
     use RefreshDatabase;
