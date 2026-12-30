@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\Endpoints\v2\User;
 
+// TODO kpstya добавить изображение в письма
+
 use App\Clients\Elasticsearch\Contracts\ElasticsearchClientContract;
 use App\Clients\Elasticsearch\Exceptions\ElasticsearchApiException;
 use App\Models\User;
